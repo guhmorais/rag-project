@@ -1,0 +1,1 @@
+{"busca":"BM25, até 4 trechos, filtro de acesso antes da busca","fonte_certa_citada":"19/20","fonte_certa_citada_pct":95.0,"modelo":"qwen/qwen3.8-27b","recusa_correta":"10/10","recusa_correta_pct":100.0,"temperatura":0,"total_perguntas":30,"vazamentos_entre_niveis":0}
