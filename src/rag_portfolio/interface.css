@@ -1,0 +1,264 @@
+/* Interface do chatbot RAG — CSS próprio, sem biblioteca de animação.
+   Conceito aprendido das bibliotecas de motion (transição suave, entrada
+   escalonada, microinteração), implementação original e mínima:
+   animação a serviço da leitura, nunca atrasando a resposta.
+   Autor: Gustavo Carvalho Morais */
+
+:root {
+  --fundo: #f6f7f9;
+  --cartao: #ffffff;
+  --texto: #17202a;
+  --texto-suave: #4b5a6a;
+  --borda: #d7dee6;
+  --destaque: #14532d;
+  --destaque-fundo: #e7f4ec;
+  --usuario-fundo: #e8eef7;
+  --recusa-fundo: #fdf6e3;
+  --recusa-borda: #d9b84a;
+  --recusa-texto: #5c4a08;
+  --erro: #b91c1c;
+  --foco: #1d4ed8;
+  --sombra: 0 10px 30px rgba(23, 32, 42, 0.08);
+  --raio: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #11161c;
+    --cartao: #1a212b;
+    --texto: #eef3f8;
+    --texto-suave: #aebccb;
+    --borda: #33404f;
+    --destaque: #7fd6a4;
+    --destaque-fundo: #173526;
+    --usuario-fundo: #22344d;
+    --recusa-fundo: #38300f;
+    --recusa-borda: #a98a2e;
+    --recusa-texto: #f2df9e;
+    --erro: #fca5a5;
+    --foco: #93c5fd;
+    --sombra: 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+}
+
+.pagina {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+.cabecalho { margin: 1.5rem 0 1rem; }
+.cabecalho h1 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 0.35rem; }
+.cabecalho p { color: var(--texto-suave); margin: 0; }
+
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1.25rem;
+}
+
+.sessao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  color: var(--texto-suave);
+}
+
+.nivel {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+
+a { color: var(--foco); }
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+label { display: block; font-weight: 600; margin: 0.8rem 0 0.3rem; }
+
+input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+input:focus {
+  border-color: var(--foco);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 22%, transparent);
+  outline: none;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.65rem 1.15rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--destaque);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 140ms ease, opacity 140ms ease, filter 140ms ease;
+}
+@media (prefers-color-scheme: dark) { button { color: #0c1a12; } }
+button:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+button:active:not(:disabled) { transform: translateY(0); }
+button:disabled { opacity: 0.55; cursor: wait; }
+
+.erro { color: var(--erro); font-weight: 600; }
+.ajuda { color: var(--texto-suave); font-size: 0.92rem; }
+
+/* Conversa */
+.conversa { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.conversa:empty { margin: 0; }
+
+.mensagem {
+  max-width: 92%;
+  padding: 0.8rem 1rem;
+  border-radius: var(--raio);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: entrar 280ms ease-out both;
+}
+.mensagem-usuario {
+  justify-self: end;
+  background: var(--usuario-fundo);
+  border-bottom-right-radius: 4px;
+}
+.mensagem-assistente {
+  justify-self: start;
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-bottom-left-radius: 4px;
+}
+.mensagem-recusa {
+  background: var(--recusa-fundo);
+  border: 1px solid var(--recusa-borda);
+  color: var(--recusa-texto);
+}
+.rotulo-recusa {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Citação de fonte: destaque legível, sem virar link falso */
+.citacao {
+  display: inline-block;
+  padding: 0.02rem 0.45rem;
+  margin: 0 0.1rem;
+  border-radius: 999px;
+  background: var(--destaque-fundo);
+  color: var(--destaque);
+  font-size: 0.88em;
+  font-weight: 650;
+  white-space: normal;
+}
+.fontes { margin-top: 0.65rem; font-size: 0.9rem; color: var(--texto-suave); }
+.fontes .citacao { animation: entrar 280ms ease-out both; }
+.fontes .citacao:nth-child(2) { animation-delay: 60ms; }
+.fontes .citacao:nth-child(3) { animation-delay: 120ms; }
+.fontes .citacao:nth-child(4) { animation-delay: 180ms; }
+
+/* Indicador "consultando a base" */
+.consultando {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  border-bottom-left-radius: 4px;
+  background: var(--cartao);
+  color: var(--texto-suave);
+  animation: entrar 220ms ease-out both;
+}
+.pontos { display: inline-flex; gap: 0.28rem; }
+.pontos span {
+  width: 0.45rem; height: 0.45rem; border-radius: 50%;
+  background: var(--texto-suave);
+  animation: pulsar 1s ease-in-out infinite;
+}
+.pontos span:nth-child(2) { animation-delay: 150ms; }
+.pontos span:nth-child(3) { animation-delay: 300ms; }
+@keyframes pulsar {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Sugestões de pergunta */
+.sugestoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.sugestao {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--borda);
+  background: var(--cartao);
+  color: var(--texto);
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+@media (prefers-color-scheme: dark) { .sugestao { color: var(--texto); } }
+.sugestao:hover:not(:disabled) { border-color: var(--foco); filter: none; }
+
+.pergunta-linha { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; align-items: end; }
+.pergunta-linha button { margin-top: 0; white-space: nowrap; }
+
+/* Entrada escalonada do login */
+.escalonado > * { animation: entrar 320ms ease-out both; }
+.escalonado > *:nth-child(2) { animation-delay: 60ms; }
+.escalonado > *:nth-child(3) { animation-delay: 120ms; }
+.escalonado > *:nth-child(4) { animation-delay: 180ms; }
+.escalonado > *:nth-child(5) { animation-delay: 240ms; }
+
+@media (max-width: 560px) {
+  .pagina { padding: 0.75rem 0.65rem 2rem; }
+  .cartao { padding: 1rem 0.85rem; }
+  .mensagem { max-width: 100%; }
+  .pergunta-linha { grid-template-columns: 1fr; }
+  .pergunta-linha button { width: 100%; }
+}
+
+/* Quem pede menos animação não recebe animação. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
