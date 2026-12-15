@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-portfolio"
+version = "0.1.0"
+description = "Chatbot RAG com filtro de acesso por nível, citação de fonte e avaliação medida"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Gustavo Carvalho Morais" }]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+rag_portfolio = ["interface.css", "interface.js"]
